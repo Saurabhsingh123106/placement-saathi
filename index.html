@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PlacementSaathi — Eligibility Checker</title>
+<style>
+:root{--navy:#0b1533;--bg:#f5f7fb;--card:#fff;--ink:#131a2e;--mut:#57607a;--line:#e1e5ef;--acc:#1d4ed8;--on:#fff;--soft:#edf1fd;--ok:#0b7448;--okbg:#e3f4ec;--no:#a8213a;--nobg:#fcebee;--warn:#7a5200;--warnbg:#fff5da}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1020;--card:#151a2e;--ink:#e9ecf7;--mut:#9ea6c2;--line:#2a3150;--acc:#7ea2ff;--on:#0c1020;--soft:#1d2544;--ok:#55d39c;--okbg:#0f3122;--no:#ff8d9d;--nobg:#38151f;--warn:#ffd36b;--warnbg:#342808}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:0 18px}
+nav{position:sticky;top:env(safe-area-inset-top,0);z-index:5;background:var(--navy);color:#fff}
+nav .wrap{display:flex;gap:20px;align-items:center;padding-block:12px;overflow-x:auto;white-space:nowrap}
+nav b{font-size:17px;margin-right:auto}nav a{color:#c9d2f0;text-decoration:none;font-size:14px;font-weight:600}
+.hero{background:linear-gradient(135deg,#0b1533 40%,#1e3a8a);color:#fff;padding:54px 0 92px}
+h1{margin:0 0 12px;font-size:clamp(30px,6vw,50px);line-height:1.12;letter-spacing:-.025em;max-width:720px}.hero p{color:#c9d2f0;font-size:17px;max-width:600px;margin:0}
+h2{font-size:24px;letter-spacing:-.015em;margin:46px 0 14px}h3{margin:0;font-size:17px;line-height:1.3}h4{margin:22px 0 8px;font-size:15px}p{margin:6px 0}.mut{color:var(--mut)}
+.panel,.co{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+#f{margin-top:-52px;position:relative;box-shadow:0 20px 50px #0b153326}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+label{font-size:13px;font-weight:600;display:grid;gap:5px}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 12px;width:100%}
+button,.btn{font:inherit;font-weight:600;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 15px;cursor:pointer;text-decoration:none;display:inline-block}
+.main,button[aria-pressed=true],[role=tab][aria-selected=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.sems{display:grid;gap:8px;grid-template-columns:repeat(4,1fr);margin-top:8px}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(3,1fr);margin-top:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px}.stat b{display:block;font-size:28px;line-height:1.2}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.co{display:flex;flex-direction:column;gap:10px;text-align:left;font-weight:400}.co:hover{border-color:var(--acc);box-shadow:0 10px 28px #0b15331f}
+.logo{width:46px;height:46px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:19px;flex:none}
+.tag{font-size:12px;font-weight:700;border-radius:6px;padding:3px 9px;background:var(--soft)}
+.ok{background:var(--okbg);color:var(--ok)}.no{background:var(--nobg);color:var(--no)}.warn{background:var(--warnbg);color:var(--warn)}
+.note{border-radius:10px;padding:11px 15px;margin:12px 0}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.kv div{background:var(--bg);border-radius:10px;padding:10px 12px}.kv small{display:block;color:var(--mut)}.kv b{font-size:14px}
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(820px,96vw);max-height:90vh;padding:0}
+dialog::backdrop{background:#050a1ccc}
+.dh{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);padding:16px 20px 12px;z-index:2}
+.db{padding:6px 20px 24px}[role=tablist]{display:flex;gap:6px;overflow-x:auto;margin-top:12px;white-space:nowrap}
+.step{border-left:3px solid var(--acc);padding:2px 0 2px 14px;margin:14px 0}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px;margin:7px 0}.check input{width:auto;margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:9px;text-align:left;vertical-align:top}
+ul{padding-left:20px;margin:6px 0}footer{margin-top:50px;border-top:1px solid var(--line);padding:18px 0 40px;font-size:13px;color:var(--mut)}
+[hidden]{display:none!important}@media(max-width:520px){.sems{grid-template-columns:repeat(2,1fr)}}
+section{scroll-margin-top:60px}</style>
+</head>
+<body>
+<nav><div class="wrap"><b>PlacementSaathi</b><a href="#f" data-go="f">Eligibility</a><a href="#res" data-go="res">Companies</a><a href="#compare" data-go="compare">Compare</a><a href="#road" data-go="road">Roadmap</a></div></nav>
+<header class="hero"><div class="wrap"><h1>Know which companies you qualify for.</h1><p>Enter your academic scores to check eligibility, then study each company's profile, selection process, syllabus and preparation plan.</p></div></header>
+<main class="wrap">
+<form class="panel" id="f"><div class="grid">
+<label>Class 10 (%)<input id="x" type="number" min="0" max="100" step="0.01" required placeholder="e.g. 78"></label>
+<label>Class 12 / Diploma (%)<input id="y" type="number" min="0" max="100" step="0.01" required placeholder="e.g. 72"></label>
+<label>Overall CGPA (out of 10)<input id="c" type="number" min="0" max="10" step="0.01" placeholder="e.g. 7.4"></label>
+<label>Active backlogs<input id="b" type="number" min="0" step="1" value="0" required></label>
+<label>Education gap (years)<input id="g" type="number" min="0" step="1" value="0" required></label></div>
+<details style="margin-top:12px"><summary>Don't know your CGPA? Enter semester SGPAs</summary><div class="sems" id="sems"></div><p class="mut">This takes a simple average. If your university weights by credits, use the CGPA on your marksheet.</p></details>
+<div class="row" style="margin-top:14px"><button class="main">Check eligibility</button><span id="err" class="tag no" role="alert" hidden></span></div></form>
+
+<section id="res"><div class="stats" id="stats" hidden></div>
+<h2 id="head">Companies</h2>
+<div class="row"><div class="row" id="types"></div>
+<input id="q" placeholder="Search company" aria-label="Search company" style="max-width:240px">
+<select id="sort" aria-label="Sort" style="max-width:200px"><option value="">Sort: Recommended</option><option value="pay">Highest package</option><option value="az">Name A–Z</option></select>
+<label class="check"><input type="checkbox" id="fav">Shortlisted only</label>
+<label class="check" id="onlyW" hidden><input type="checkbox" id="only">Eligible only</label></div>
+<p class="note warn">Cutoffs and packages are indicative, gathered from public sources and estimates. They are <b>not your college's official data</b>. Always confirm with your placement office (TPO) notice before applying.</p>
+<div class="cards" id="cards"></div></section>
+
+<section id="compare"><h2>Compare shortlisted companies</h2><div class="panel" id="cmp" style="overflow-x:auto"></div></section>
+
+<section id="road"><h2>Four-year placement roadmap</h2><div class="cards">
+<div class="panel"><h3>Year 1: Foundation</h3><ul><li>Master one programming language</li><li>Aim for a CGPA of 7.5 or higher</li><li>Learn Git and GitHub</li></ul></div>
+<div class="panel"><h3>Year 2: Core skills</h3><ul><li>Start data structures and algorithms</li><li>Build a first web or app project</li><li>Practise aptitude weekly</li></ul></div>
+<div class="panel"><h3>Year 3: Depth</h3><ul><li>Study DBMS, OS, networks and OOP</li><li>Apply for internships</li><li>Prepare a one-page resume</li></ul></div>
+<div class="panel"><h3>Year 4: Placements</h3><ul><li>Track TPO notices and deadlines</li><li>Revise company by company</li><li>Keep documents ready</li></ul></div></div></section>
+
+<details class="panel" style="margin-top:36px"><summary>Placement office: upload college data (CSV)</summary>
+<p>Replace the company list with your college's criteria. <b>The upload is saved in this browser only</b>; other students will not see it.</p>
+<div class="row"><button type="button" id="tpl">Download current data</button><label class="btn">Upload CSV<input type="file" id="up" accept=".csv" hidden></label><button type="button" id="rst">Restore default data</button><span id="msg" class="tag" role="status" hidden></span></div></details>
+<footer>Packages are approximate annual CTC; take-home pay is lower and varies by role, college and year. Selection processes show a typical pattern and can differ for each drive. PlacementSaathi is an independent student guide and is not affiliated with any company listed.</footer>
+</main>
+<dialog id="d"></dialog>
+<script>
+const R=(n,t,x,y,c,b,g,s,k,u,note='')=>({n,t,x,y,c,b,g,s,k,u,note});
+const BASE=[
+R('TCS','Service',60,60,6,1,2,'reported','mass','https://www.tcs.com/careers','Sources differ on backlogs: some drives require zero active backlogs.'),
+R('Infosys','Service',60,60,6,0,99,'andaza','mass','https://www.infosys.com/careers/'),
+R('Wipro','Service',60,60,6,1,3,'official','mass','https://careers.wipro.com/elite','All backlogs must be cleared before the offer is confirmed.'),
+R('Cognizant','Service',60,60,6,0,99,'reported','mass','https://careers.cognizant.com'),
+R('Accenture','Service',65,65,6.5,0,1,'reported','mass','https://www.accenture.com/in-en/careers','Some sources state 60%; the stricter 65% is used here.'),
+R('Capgemini','Service',60,60,6,0,99,'reported','mass','https://www.capgemini.com/careers/'),
+R('HCLTech','Service',60,60,6,0,99,'andaza','mass','https://www.hcltech.com/careers','Criteria vary by role and drive.'),
+R('Tech Mahindra','Service',60,60,6,0,99,'reported','mass','https://careers.techmahindra.com','Some drives have asked for 65% or 70%.'),
+R('LTIMindtree','Service',60,60,6,0,2,'reported','mass','https://www.ltimindtree.com/careers/'),
+R('IBM','Service',60,60,6,0,2,'reported','mass','https://www.ibm.com/careers','IBM also builds products; it is classed here by its consulting and services hiring.'),
+R('Deloitte','Service',60,60,6,0,99,'reported','mass','https://www.deloitte.com/in/en/careers.html'),
+R('Zoho','Product',0,0,0,99,99,'reported','zoho','https://www.zoho.com/careers/','Zoho does not publish a marks cutoff; programming ability matters most. Check the drive notice for backlog rules.'),
+R('Amazon','Product',60,60,6.5,0,99,'andaza','dsa','https://www.amazon.jobs','No official universal cutoff is published.'),
+R('Microsoft','Product',60,60,7,0,99,'andaza','dsa','https://careers.microsoft.com','No official universal cutoff is published.'),
+R('Google','Product',0,0,7,0,99,'andaza','dsa','https://www.google.com/about/careers/','No official universal cutoff is published.'),
+R('Adobe','Product',60,60,7,0,99,'reported','dsa','https://careers.adobe.com','Based on a single college placement list.'),
+R('Flipkart','Product',0,0,6.5,0,99,'andaza','dsa','https://www.flipkartcareers.com'),
+R('Oracle','Product',0,0,7,0,99,'reported','dsa','https://www.oracle.com/careers/','Based on a single college placement list.'),
+R('Samsung R&D','Product',70,70,7,0,99,'reported','dsa','https://www.samsung.com/in/about-us/careers/','Based on a single college placement list (Noida centre).'),
+R('Cisco','Product',0,0,7,0,99,'reported','dsa','https://jobs.cisco.com','Based on a single college placement list.'),
+R('Mphasis','Service',60,60,6,0,99,'andaza','mass','https://careers.mphasis.com'),
+R('Hexaware','Service',60,60,6,0,99,'andaza','mass','https://hexaware.com/careers/'),
+R('Persistent','Service',60,60,6.5,0,99,'andaza','mass','https://www.persistent.com/careers/'),
+R('Freshworks','Product',60,60,7,0,99,'andaza','dsa','https://www.freshworks.com/company/careers/'),
+R('Paytm','Product',60,60,6.5,0,99,'andaza','dsa','https://paytm.com/careers/'),
+R('PhonePe','Product',60,60,7,0,99,'andaza','dsa','https://www.phonepe.com/careers/'),
+R('Walmart Global Tech','Product',60,60,7,0,99,'andaza','dsa','https://careers.walmart.com'),
+R('Atlassian','Product',60,60,7,0,99,'andaza','dsa','https://www.atlassian.com/company/careers'),
+R('Salesforce','Product',60,60,7,0,99,'andaza','dsa','https://careers.salesforce.com'),
+R('SAP Labs','Product',60,60,7,0,99,'andaza','dsa','https://jobs.sap.com')];
+// package (LPA, approx) aur entry role
+const INFO={'TCS':['3.4–11.5','Ninja / Digital / Prime'],'Infosys':['3.6–9.5','System Engineer / DSE / Specialist'],'Wipro':['3.5–6.5','Project Engineer (Elite / Turbo)'],'Cognizant':['4–6.75','GenC / GenC Next'],'Accenture':['4.5–9','Associate / Advanced ASE'],'Capgemini':['4–7.5','Analyst / Senior Analyst'],'HCLTech':['4.25–4.5','Graduate Engineer'],'Tech Mahindra':['3.25–4.5','Software Engineer'],'LTIMindtree':['4–6.5','Graduate Engineer Trainee'],'IBM':['4.5–11','Associate System Engineer / Developer'],'Deloitte':['4.5–8','Analyst'],'Zoho':['5–8','Software Developer'],'Amazon':['24–45','SDE-1'],'Microsoft':['20–55','Software Engineer'],'Google':['18–50','Software Engineer (L3)'],'Adobe':['24–45','Software Engineer / MTS'],'Flipkart':['18–32','SDE-1'],'Oracle':['8–25','Software Developer'],'Samsung R&D':['10–30','Software Engineer'],'Cisco':['15–28','Software Engineer']};
+
+// founded, headquarters, what they do, key offerings, India hubs, what they look for
+const P={
+'TCS':[1968,'Mumbai, India','IT services, consulting and business solutions company of the Tata Group.','Application services, cloud, data and AI, cybersecurity; platforms such as TCS BaNCS and ignio','Mumbai, Bengaluru, Chennai, Hyderabad, Pune, Kolkata','Consistent academics, aptitude, one solid programming language and willingness to learn and relocate.'],
+'Infosys':[1981,'Bengaluru, India','Global digital services and consulting company with a large structured fresher training programme.','Application development, cloud, data and AI, consulting; Finacle banking suite','Bengaluru, Mysuru, Pune, Hyderabad, Chennai','Logical reasoning, pseudocode, communication and learning ability. Higher roles need strong DSA.'],
+'Wipro':[1945,'Bengaluru, India','Technology services and consulting company.','Cloud, infrastructure, engineering services, cybersecurity, data','Bengaluru, Hyderabad, Pune, Chennai, Noida','Aptitude, written English, basic coding and clear communication.'],
+'Cognizant':[1994,'Teaneck, USA','IT services company with a large delivery base in India.','Digital engineering, cloud, data, business process services','Chennai, Bengaluru, Hyderabad, Pune, Kolkata','Programming basics, SQL, web fundamentals and communication.'],
+'Accenture':[1989,'Dublin, Ireland','Global professional services company covering strategy, technology and operations.','Consulting, cloud, security, AI and managed services','Bengaluru, Hyderabad, Pune, Mumbai, Gurugram, Chennai','Cognitive ability, fundamentals of computing and networks, and strong spoken English.'],
+'Capgemini':[1967,'Paris, France','Consulting, technology and engineering services company.','Application services, cloud, engineering and R&D services','Mumbai, Pune, Bengaluru, Hyderabad, Chennai','Pseudocode, logical reasoning, English and teamwork.'],
+'HCLTech':[1976,'Noida, India','Technology company offering IT services, engineering R&D and software.','Digital, engineering and cloud services; HCLSoftware products','Noida, Chennai, Bengaluru, Hyderabad, Lucknow','Core CS or engineering fundamentals, aptitude and communication.'],
+'Tech Mahindra':[1986,'Pune, India','IT services company of the Mahindra Group, known for telecom work.','Telecom and network services, digital, cloud, BPS','Pune, Hyderabad, Bengaluru, Noida, Chennai','English fluency, aptitude, networking and programming basics.'],
+'LTIMindtree':[2022,'Mumbai, India','IT services company formed by merging L&T Infotech and Mindtree.','Cloud, data, enterprise applications, digital engineering','Mumbai, Bengaluru, Pune, Hyderabad, Chennai','Coding ability, CS fundamentals and communication.'],
+'IBM':[1911,'Armonk, USA','Technology and consulting company focused on hybrid cloud and AI.','Red Hat OpenShift, watsonx, consulting, infrastructure','Bengaluru, Pune, Hyderabad, Gurugram, Kochi','Coding, English, problem solving and interest in cloud and AI.'],
+'Deloitte':[1845,'London, UK','Professional services network in audit, consulting, tax and advisory.','Technology consulting, risk, analytics, enterprise platforms','Hyderabad, Bengaluru, Mumbai, Gurugram, Pune','Communication, analytical thinking, group discussion skills and SQL or coding basics.'],
+'Zoho':[1996,'Chennai, India','Indian software product company building business applications.','Zoho CRM, Zoho Workplace, ManageEngine','Chennai, Tenkasi, Coimbatore, Madurai','Hands-on programming in C or Java and logical thinking over marks.'],
+'Amazon':[1994,'Seattle, USA','E-commerce and cloud computing company.','Amazon.in, AWS, Alexa, Prime Video','Bengaluru, Hyderabad, Chennai, Gurugram','Strong DSA and the Amazon Leadership Principles.'],
+'Microsoft':[1975,'Redmond, USA','Software, cloud and devices company.','Azure, Microsoft 365, Windows, GitHub, Copilot','Hyderabad, Bengaluru, Noida','Problem solving, clean code, CS fundamentals and design thinking.'],
+'Google':[1998,'Mountain View, USA','Internet, cloud and AI company.','Search, YouTube, Android, Google Cloud, Gemini','Bengaluru, Hyderabad, Gurugram, Pune','Advanced algorithms, complexity analysis and clear reasoning aloud.'],
+'Adobe':[1982,'San Jose, USA','Creative, document and marketing software company.','Photoshop, Acrobat, Firefly, Experience Cloud','Noida, Bengaluru','DSA, OOP, operating systems and project depth.'],
+'Flipkart':[2007,'Bengaluru, India','Indian e-commerce company, majority-owned by Walmart.','Flipkart marketplace, supply chain technology','Bengaluru','DSA, machine coding (building a working module) and design basics.'],
+'Oracle':[1977,'Austin, USA','Database, cloud infrastructure and enterprise software company.','Oracle Database, OCI, Fusion applications, Java','Bengaluru, Hyderabad, Pune, Noida','SQL and DBMS in depth, Java, DSA.'],
+'Samsung R&D':[1969,'Suwon, South Korea','Research and development centres of Samsung Electronics.','Mobile software, AI, camera, 5G and device technologies','Bengaluru, Noida, Delhi','C, C++ or Java with strong algorithmic coding.'],
+'Cisco':[1984,'San Jose, USA','Networking, security and collaboration technology company.','Routers and switches, security, Webex, Splunk','Bengaluru, Pune, Chennai','Computer networks, operating systems and coding.'],
+'Mphasis':[2000,'Bengaluru, India','IT services company with a strong banking and financial services focus.','Cloud and cognitive services, application services','Bengaluru, Pune, Chennai, Hyderabad','Aptitude, programming basics and communication.'],
+'Hexaware':[1990,'Navi Mumbai, India','IT and business process services company.','Cloud, data, automation, application services','Mumbai, Chennai, Pune, Bengaluru','Aptitude, programming basics and English.'],
+'Persistent':[1990,'Pune, India','Software engineering services company.','Product engineering, cloud, data and AI services','Pune, Nagpur, Goa, Hyderabad, Bengaluru','Good coding, DSA and CS fundamentals.'],
+'Freshworks':[2010,'San Mateo, USA','Software-as-a-service company founded in Chennai.','Freshdesk, Freshservice, Freshsales','Chennai, Bengaluru, Hyderabad','Coding, web development and product thinking.'],
+'Paytm':[2010,'Noida, India','Payments and financial services company operated by One97 Communications.','Paytm app, payment gateway, Soundbox','Noida, Bengaluru','DSA, backend basics, databases.'],
+'PhonePe':[2015,'Bengaluru, India','Digital payments and fintech company.','UPI payments, merchant solutions, financial products','Bengaluru, Pune','Strong DSA, machine coding and system design basics.'],
+'Walmart Global Tech':[1962,'Bentonville, USA (parent)','Technology arm of the retailer Walmart.','Retail, e-commerce and supply chain systems','Bengaluru, Chennai, Gurugram','DSA, Java or similar, scalable design basics.'],
+'Atlassian':[2002,'Sydney, Australia','Team collaboration software company.','Jira, Confluence, Trello, Bitbucket','Bengaluru','DSA, code design and values fit.'],
+'Salesforce':[1999,'San Francisco, USA','Cloud CRM software company.','Sales Cloud, Service Cloud, Slack, Tableau, Agentforce','Hyderabad, Bengaluru','DSA, OOP, databases and communication.'],
+'SAP Labs':[1972,'Walldorf, Germany','Development centres of SAP, the enterprise software company.','S/4HANA, Business Technology Platform, SuccessFactors','Bengaluru, Gurugram','Programming, DBMS, OOP and problem solving.']};
+
+const TR={
+mass:{rounds:[['Online assessment','Quantitative aptitude, logical reasoning and verbal English, usually timed section by section.'],['Coding or pseudocode','One or two basic programs, or questions that ask you to trace pseudocode.'],['Technical interview','Your projects, one programming language, OOP, DBMS and simple coding.'],['HR interview','Communication, motivation, relocation, shifts and service agreement, if any.'],['Offer and verification','Marksheets, identity proof and backlog status are checked.']],
+syl:{'Quantitative aptitude':['Percentages, profit and loss, ratio','Time and work, time, speed and distance','Permutations, combinations and probability'],'Reasoning and English':['Series, coding-decoding, puzzles','Data interpretation','Grammar, comprehension, email writing'],'Programming':['Loops, functions, arrays and strings','OOP concepts','Basic sorting and searching'],'CS fundamentals':['DBMS and SQL joins','Operating system basics','Computer network basics']},
+plan:[['Weeks 1–3','One aptitude topic a day and language basics'],['Weeks 4–6','Array and string problems, SQL practice'],['Week 7','CS subjects and project explanation'],['Week 8','Full-length mock tests and HR practice']]},
+dsa:{rounds:[['Resume shortlisting','Projects, internships, coding profiles and CGPA are screened.'],['Online assessment','Usually two or three data structure and algorithm problems.'],['Technical interviews','Two or three rounds: coding on a shared editor, complexity and CS fundamentals.'],['Design or project round','Low-level design or a deep discussion of one project.'],['Hiring manager / HR','Teamwork, ownership and behavioural examples.']],
+syl:{'Data structures':['Arrays, strings, hashing','Linked lists, stacks, queues, heaps','Trees, binary search trees, tries, graphs'],'Algorithms':['Two pointers, sliding window, binary search','Recursion, backtracking, greedy','Dynamic programming and graph algorithms'],'CS fundamentals':['Operating systems','DBMS and SQL','Computer networks and OOP'],'Design and projects':['Low-level design and design patterns','REST APIs and databases','Two well-finished projects on GitHub']},
+plan:[['Month 1','Language mastery, arrays, strings, hashing'],['Month 2','Linked lists, stacks, trees'],['Month 3','Graphs and dynamic programming'],['Month 4','CS subjects, projects, low-level design'],['Month 5','Timed contests and mock interviews']]},
+zoho:{rounds:[['Written round','Aptitude and C output-prediction questions.'],['Basic programming','Several logic problems solved without library shortcuts.'],['Advanced programming','Build a small console application, such as a booking system.'],['Technical interview','Walk through your code, data structures and design choices.'],['HR interview','Motivation, interest in product work and location.']],
+syl:{'C and logic':['Pointers, arrays, strings','Output prediction','Pattern and matrix problems'],'Application building':['OOP and class design','Booking, library or billing systems','Handling edge cases'],'Basics':['Aptitude and puzzles','Core data structures']},
+plan:[['Weeks 1–2','C fundamentals and output questions'],['Weeks 3–5','Three or four logic problems daily'],['Weeks 6–7','Build console applications'],['Week 8','Mock interviews']]}};
+
+const SRC={official:['Company careers page','ok'],reported:['Third-party reports',''],andaza:['Estimate (no official cutoff)','warn']};
+const $=id=>document.getElementById(id);
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
+let stars=get('ps-stars')||[], data=get('ps-data')||BASE, me=null, type='All';
+const logo=n=>`<span class="logo" style="background:hsl(${[...n].reduce((a,c)=>a+c.charCodeAt(0),0)*47%360} 55% 40%)">${esc(n[0])}</span>`;
+const pay=c=>INFO[c.n]?`₹${INFO[c.n][0]} LPA`:'Not listed';
+const role=c=>INFO[c.n]?INFO[c.n][1]:'Fresher / entry-level role';
+const maxPay=c=>INFO[c.n]?+INFO[c.n][0].split('–').pop():0;
+for(let i=1;i<=8;i++)$('sems').insertAdjacentHTML('beforeend',`<label>Sem ${i}<input class="s" type="number" min="0" max="10" step="0.01"></label>`);
+function why(c){const r=[];
+ if(me.x<c.x)r.push(`Class 10 needs ${c.x}%`);if(me.y<c.y)r.push(`Class 12 needs ${c.y}%`);if(me.c<c.c)r.push(`CGPA needs ${c.c}`);
+ if(me.b>c.b)r.push(`Max ${c.b} active backlog(s)`);if(me.g>c.g)r.push(`Max ${c.g} year gap`);return r}
+const crit=c=>`10th: ${c.x?c.x+'%':'No cutoff'} · 12th: ${c.y?c.y+'%':'No cutoff'} · CGPA: ${c.c||'No cutoff'}`;
+function render(){
+ $('types').innerHTML=['All','Product','Service'].map(t=>`<button type="button" aria-pressed="${t===type}" data-t="${t}">${t==='All'?'All':t+' based'}</button>`).join('');
+ if(me){const ok=data.filter(c=>!why(c).length);$('stats').hidden=$('onlyW').hidden=false;$('head').textContent=`Your results (CGPA ${me.c.toFixed(2)})`;
+  $('stats').innerHTML=[['Eligible companies',ok.length],['Product based',ok.filter(c=>c.t==='Product').length],['Service based',ok.filter(c=>c.t==='Service').length]].map(([a,b])=>`<div class="stat"><b>${b}</b>${a}</div>`).join('')}
+ const q=$('q').value.toLowerCase(),s=$('sort').value;
+ const list=data.map((c,i)=>({c,i,r:me?why(c):[]})).filter(o=>(type==='All'||o.c.t===type)&&o.c.n.toLowerCase().includes(q)&&!(me&&$('only').checked&&o.r.length)&&!($('fav').checked&&!stars.includes(o.c.n)))
+  .sort((a,b)=>s==='az'?a.c.n.localeCompare(b.c.n):s==='pay'?maxPay(b.c)-maxPay(a.c):a.r.length-b.r.length);
+ $('cards').innerHTML=list.map(({c,i,r})=>`<button type="button" class="co" data-i="${i}">
+ <span class="row" style="flex-wrap:nowrap">${logo(c.n)}<span style="flex:1"><h3>${esc(c.n)}</h3><span class="mut">${P[c.n]?esc(P[c.n][1]):''}</span></span>${stars.includes(c.n)?'★':''}</span>
+ <span class="row"><span class="tag">${c.t} based</span><span class="tag">${pay(c)}</span></span>
+ <span>${esc(role(c))}</span><span class="mut">${crit(c)}</span>
+ ${me?(r.length?`<span class="tag no">Not eligible: ${r.join(', ')}</span>`:'<span class="tag ok">✓ Eligible</span>'):''}
+ <b style="color:var(--acc)">View full profile →</b></button>`).join('')||'<p>No companies match these filters.</p>';
+}
+function cmp(){const l=data.filter(c=>stars.includes(c.n));
+ $('cmp').innerHTML=l.length?`<table><tr><th>Company</th><th>Type</th><th>Package</th><th>Role</th><th>Criteria</th></tr>${l.map(c=>`<tr><td><b>${esc(c.n)}</b></td><td>${c.t}</td><td>${pay(c)}</td><td>${esc(role(c))}</td><td>${crit(c)}</td></tr>`).join('')}</table>`:'<p class="mut">Open a company and select “Add to shortlist” to compare it here.</p>'}
+function open_(i){
+ const c=data[i],t=TR[c.k]||TR.mass,p=P[c.n],key='ps-prog-'+c.n,done=get(key)||[],r=me?why(c):null;
+ const url=/^https:\/\//.test(c.u)?c.u:'';let n=0;
+ const fact=(k,v)=>`<div><small>${k}</small><b>${esc(v)}</b></div>`;
+ const panes={
+ 'Overview':`${p?`<h4>About the company</h4><p>${p[2]}</p><div class="kv">${fact(c.n==='Samsung R&D'?'Parent founded':c.n==='Walmart Global Tech'?'Parent founded':'Founded',p[0])}${fact('Headquarters',p[1])}${fact('Business type',c.t+' based')}</div><h4>Products and services</h4><p>${p[3]}</p><h4>India locations</h4><p>${p[4]}</p><h4>What they look for</h4><p>${p[5]}</p>`:'<p>No profile yet for this company.</p>'}
+  <h4>Role and package</h4><div class="kv">${fact('Entry role',role(c))}${fact('Approximate CTC',pay(c))}</div>`,
+ 'Eligibility':`<table><tr><th>Criterion</th><th>Required</th>${me?'<th>You</th>':''}</tr>${[['Class 10',c.x?c.x+'%':'No cutoff',me&&me.x+'%'],['Class 12 / Diploma',c.y?c.y+'%':'No cutoff',me&&me.y+'%'],['CGPA',c.c||'No cutoff',me&&me.c],['Active backlogs',c.b>=99?'Check drive notice':'Maximum '+c.b,me&&me.b],['Education gap',c.g>=99?'Check drive notice':'Maximum '+c.g+' year(s)',me&&me.g]].map(([a,b,v])=>`<tr><td>${a}</td><td>${b}</td>${me?`<td>${v}</td>`:''}</tr>`).join('')}</table>
+  <p><span class="tag ${SRC[c.s]?SRC[c.s][1]:''}">Source: ${SRC[c.s]?SRC[c.s][0]:esc(c.s)}</span></p>${c.note?`<p class="note warn">${esc(c.note)}</p>`:''}
+  <h4>Keep these documents ready</h4><ul><li>Class 10 and 12 marksheets</li><li>All semester marksheets and backlog status</li><li>Government photo ID and passport-size photos</li><li>Updated one-page resume</li><li>Gap certificate, if applicable</li></ul>`,
+ 'Selection process':`<p class="mut">Typical pattern for this type of drive. The exact rounds are announced in the drive notice.</p>${t.rounds.map(([a,b],j)=>`<div class="step"><b>Round ${j+1}: ${a}</b><p>${b}</p></div>`).join('')}`,
+ 'Syllabus':`<p class="mut">Tick topics as you finish them. <b id="pc"></b></p>${Object.entries(t.syl).map(([h,l])=>`<h4>${h}</h4>${l.map(x=>{const j=n++;return `<label class="check"><input type="checkbox" data-j="${j}" ${done.includes(j)?'checked':''}>${x}</label>`}).join('')}`).join('')}`,
+ 'Preparation plan':`<table>${t.plan.map(([a,b])=>`<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</table><h4>Company focus</h4><p>${p?p[5]:'Check the drive notice.'}</p>`};
+ const names=Object.keys(panes);
+ $('d').innerHTML=`<div class="dh"><div class="row" style="flex-wrap:nowrap">${logo(c.n)}<div style="flex:1"><h3>${esc(c.n)}</h3><span class="mut">${c.t} based · ${pay(c)}</span></div><button type="button" id="x_">Close</button></div>
+ <div class="row" style="margin-top:10px">${r?(r.length?`<span class="tag no">Not eligible: ${r.join(', ')}</span>`:'<span class="tag ok">✓ You are eligible</span>'):''}<button type="button" id="st"></button>${url?`<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Careers page</a>`:''}</div>
+ <div role="tablist">${names.map((x,j)=>`<button type="button" role="tab" aria-selected="${!j}" data-p="${j}">${x}</button>`).join('')}</div></div>
+ <div class="db">${names.map((x,j)=>`<div role="tabpanel" ${j?'hidden':''}>${panes[x]}</div>`).join('')}</div>`;
+ const count=()=>$('pc').textContent=`${$('d').querySelectorAll('[data-j]:checked').length} of ${n} done`;
+ const star=()=>$('st').textContent=stars.includes(c.n)?'★ Shortlisted':'☆ Add to shortlist';
+ $('d').onchange=()=>{put(key,[...$('d').querySelectorAll('[data-j]:checked')].map(e=>+e.dataset.j));count()};
+ $('d').querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>{$('d').querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));$('d').querySelectorAll('[role=tabpanel]').forEach((x,j)=>x.hidden=j!=b.dataset.p)});
+ $('st').onclick=()=>{stars=stars.includes(c.n)?stars.filter(x=>x!==c.n):[...stars,c.n];put('ps-stars',stars);star();render();cmp()};
+ $('x_').onclick=()=>$('d').close();count();star();$('d').showModal();$('d').scrollTop=0;
+}
+$('f').onsubmit=e=>{e.preventDefault();
+ const s=[...document.querySelectorAll('.s')].map(i=>i.value).filter(v=>v!=='').map(Number);
+ const c=$('c').value!==''?+$('c').value:s.length?s.reduce((a,b)=>a+b)/s.length:null;
+ $('err').hidden=c!==null;if(c===null){$('err').textContent='Enter your CGPA or at least one SGPA';return}
+ me={x:+$('x').value,y:+$('y').value,c:Math.round(c*100)/100,b:+$('b').value,g:+$('g').value};render();$('res').scrollIntoView()};
+$('types').onclick=e=>{if(e.target.dataset.t){type=e.target.dataset.t;render()}};
+$('q').oninput=$('only').onchange=$('fav').onchange=$('sort').onchange=render;
+$('cards').onclick=e=>{const b=e.target.closest('[data-i]');if(b)open_(+b.dataset.i)};
+document.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();$(a.dataset.go).scrollIntoView()});
+
+const COLS=['n','t','x','y','c','b','g','s','k','u','note'],HEAD=['company','type','min10','min12','minCGPA','maxBacklog','maxGap','source','track','careersUrl','note'];
+const cell=v=>`"${String(v).replace(/"/g,'""')}"`;
+function parse(text){
+ const rows=[[]];let v='',q=false;
+ for(let i=0;i<text.length;i++){const ch=text[i];
+  if(q){if(ch==='"'){if(text[i+1]==='"'){v+='"';i++}else q=false}else v+=ch}
+  else if(ch==='"')q=true;else if(ch===','){rows.at(-1).push(v);v=''}
+  else if(ch==='\n'){rows.at(-1).push(v);v='';rows.push([])}else if(ch!=='\r')v+=ch}
+ rows.at(-1).push(v);return rows.filter(r=>r.some(x=>x.trim()));
+}
+function fromCSV(text){
+ const [h,...rows]=parse(text.replace(/^\uFEFF/,''));
+ if(!h||HEAD.some((k,i)=>(h[i]||'').trim()!==k))throw Error('Columns must match the template');
+ if(!rows.length)throw Error('The file has no companies');
+ return rows.map((r,n)=>{const o={};COLS.forEach((k,i)=>o[k]=(r[i]||'').trim());
+  for(const k of ['x','y','c','b','g']){if(o[k]===''||isNaN(o[k]))throw Error(`Row ${n+2}: a number is missing or invalid`);o[k]=+o[k]}
+  if(!o.n||!['Product','Service'].includes(o.t))throw Error(`Row ${n+2}: company name and type (Product/Service) are required`);
+  return o});
+}
+const say=(m,k)=>{$('msg').hidden=false;$('msg').className='tag '+k;$('msg').textContent=m};
+$('tpl').onclick=async()=>{
+ const text=[HEAD,...data.map(c=>COLS.map(k=>c[k]))].map(r=>r.map(cell).join(',')).join('\n');
+ if(window.claude){
+  const d=await window.claude.use('downloads');
+  if(!d){say('Download is not available in this view','no');return}
+  try{await d.save({filename:'companies.csv',data:text})}catch{say('Download failed','no')}
+  return;
+ }
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download='companies.csv';a.click();
+};
+$('up').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{data=fromCSV(await f.text());put('ps-data',data);say(data.length+' companies loaded','ok');render();cmp()}catch(err){say(err.message,'no')}e.target.value=''};
+$('rst').onclick=()=>{data=BASE;try{localStorage.removeItem('ps-data')}catch{}say('Default data restored','ok');render();cmp()};
+render();cmp();
+</script>
+</body>
+</html>
